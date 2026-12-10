@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring, meter %}
+{% block title %}{{ q or 'Search' }} - ScrollIQ{% endblock %}
+
+{% block content %}
+<div class="results-bar">
+  <div class="container">
+    <form action="{{ url_for('search_page') }}" method="get" class="searchbox js-loading" data-message="Searching the web and analysing every result...">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search anything..." autocomplete="off" required>
+      <button class="btn" type="submit">Search</button>
+    </form>
+  </div>
+</div>
+
+<div class="container narrow mt">
+  {% if error %}
+    <div class="card empty"><div class="big">&#9203;</div><p class="muted">{{ error }}</p></div>
+
+  {% elif not q %}
+    <div class="card empty"><p class="muted">Type something in the search box above.</p></div>
+
+  {% elif data and not data.results %}
+    <div class="card empty">
+      <div class="big">&#128533;</div>
+      <h2 style="margin:10px 0 6px">No results could be loaded</h2>
+      <p class="muted">The search provider did not return any results ({{ data.error }}).</p>
+      <p class="muted small" style="margin-top:10px">This usually means the free search service is busy. Wait a minute and try again, or add a Brave / Google key in the <b>.env</b> file for stable results.</p>
+    </div>
+
+  {% elif data %}
+    {% set best = data.results[0] %}
+    <div class="summary-card">
+      <div>
+        <div class="muted small">Best result for <b>{{ q }}</b></div>
+        <h2><a href="{{ best.url }}" target="_blank" rel="noopener">{{ best.title }}</a></h2>
+        <div class="muted small">{{ best.host }} &middot; ScrollIQ score {{ best.final }}</div>
+      </div>
+      <div class="summary-meta">
+        <b>{{ data.opened }}/{{ data.results|length }}</b> pages opened and analysed<br>
+        <span class="muted small">in {{ data.took }} seconds</span>
+      </div>
+    </div>
+
+    <div class="sort-row">
+      <span class="muted small">Order results by:</span>
+      <div class="seg" id="sort-toggle">
+        <button type="button" class="active" data-sort="rank">ScrollIQ ranking</button>
+        <button type="button" data-sort="engine">Search engine order</button>
+      </div>
+    </div>
+
+    <div id="results">
+    {% for r in data.results %}
+      <div class="result" data-rank="{{ r.rank }}" data-engine="{{ r.position }}">
+        <div class="rank-no {{ 'rank-top' if r.rank == 1 }}">#{{ r.rank }}</div>
+        <div class="result-main">
+          <div class="result-url">{{ r.url }}</div>
+          <h3><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a></h3>
+          {% if r.snippet_html %}<p class="snippet">{{ r.snippet_html }}</p>{% endif %}
+
+          <div class="meters">
+            {{ meter('Relevance', r.relevance) }}
+            {{ meter('Quality', r.quality, '' if r.ok else '(not opened)') }}
+            {{ meter('Prominence', r.prominence) }}
+          </div>
+
+          <ul class="reasons">
+            {% for kind, text in r.reasons %}
+              <li class="reason-{{ kind }}"><i>{{ '&#10003;'|safe if kind == 'good' else ('!' if kind == 'warn' else '&#10005;'|safe) }}</i>{{ text }}</li>
+            {% endfor %}
+          </ul>
+
+          <div class="badges">
+            {% for b in r.badges %}<span class="badge badge-gold">&#9733; {{ b }}</span>{% endfor %}
+            {% if r.moved > 0 %}<span class="badge badge-good">&uarr; moved up {{ r.moved }}</span>
+            {% elif r.moved < 0 %}<span class="badge badge-warn">&darr; moved down {{ -r.moved }}</span>
+            {% else %}<span class="badge badge-gray">same place as the search engine</span>{% endif %}
+            <span class="badge badge-gray">search engine #{{ r.position }}</span>
+            <a class="btn btn-light btn-sm" style="margin-left:auto" href="{{ url_for('analyze_page', url=r.url) }}">Analyse &amp; SEO tips</a>
+          </div>
+        </div>
+        <div class="score-pill">
+          {{ ring(r.final|round|int, small=True) }}
+          <span>ScrollIQ<br>score</span>
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+
+    <p class="muted small center mt">Web results from {{ {'ddgs': 'DuckDuckGo', 'ddg_html': 'DuckDuckGo', 'brave': 'Brave Search', 'google': 'Google'}.get(data.provider, data.provider) }}. Pages that block bots cannot be opened, so their score is based on the snippet only.</p>
+  {% endif %}
+</div>
+{% endblock %}

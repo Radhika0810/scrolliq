@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring, meter %}
+{% block title %}{{ 'SEO Suggester' if mode == 'seo' else 'Analyse a website' }} - ScrollIQ{% endblock %}
+
+{% block content %}
+<div class="container mt">
+  <div class="card mb">
+    <h2 style="font-size:22px;margin-bottom:4px">{{ 'SEO Suggester' if mode == 'seo' else 'Analyse a website' }}</h2>
+    <p class="muted mb">
+      {% if mode == 'seo' %}Enter a live link. ScrollIQ scans it and suggests a better title, meta description, keywords and the fixes that matter most.
+      {% else %}Enter a live link. ScrollIQ tells you how efficient and prominent the website is, and shows what is inside it.{% endif %}
+    </p>
+    <form method="get" action="{{ url_for('analyze_page') }}" class="searchbox js-loading" style="max-width:none"
+          data-message="Opening the website and analysing it...">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <input type="text" name="url" value="{{ url }}" placeholder="https://www.example.com" autocomplete="off" required>
+      <button class="btn" type="submit">Analyse</button>
+    </form>
+    {% if error %}<div class="flash flash-danger">{{ error }}</div>{% endif %}
+  </div>
+
+  {% if result %}
+  {% set s = result.scores %}
+  {% set f = result.features %}
+  {% set v = result.visibility %}
+
+  <div class="card mb">
+    <div class="score-card">
+      {{ ring(s.overall) }}
+      <div style="flex:1;min-width:0">
+        <span class="badge badge-{{ result.tone }}">{{ result.verdict }}</span>
+        <h2 style="margin-top:8px">{{ f.title or f.url }}</h2>
+        <p class="muted small" style="word-break:break-all"><a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.url }}</a></p>
+        <p class="muted small" style="margin-top:4px">Overall ScrollIQ score = 60% efficiency + 40% prominence</p>
+      </div>
+      <div class="three-meters">
+        {{ meter('Efficiency', s.quality) }}
+        {{ meter('Prominence', s.prominence, '(estimated)' if not v.available) }}
+        {{ meter('SEO score', s.seo) }}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 mb">
+    <div class="card">
+      <h2>&#10003; Strengths</h2>
+      {% if result.strengths %}<ul class="reasons">{% for t in result.strengths %}<li class="reason-good"><i>&#10003;</i>{{ t }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">No clear strengths found.</p>{% endif %}
+    </div>
+    <div class="card">
+      <h2>&#10005; Weaknesses</h2>
+      {% if result.weaknesses %}<ul class="reasons">{% for t in result.weaknesses %}<li class="reason-bad"><i>&#10005;</i>{{ t }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">No major weaknesses found.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn {{ 'active' if mode != 'seo' }}" data-tab="overview">Overview</button>
+    <button type="button" class="tab-btn" data-tab="content">Content inside the page</button>
+    <button type="button" class="tab-btn {{ 'active' if mode == 'seo' }}" data-tab="seo">SEO suggestions</button>
+  </div>
+
+  {# ---------------- overview ---------------- #}
+  <div class="tab-panel {{ 'active' if mode != 'seo' }}" id="tab-overview">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Efficiency <span class="muted small">{{ s.quality }}/100</span></h2>
+        {{ meter('SEO score', s.seo, '50% of efficiency') }}
+        {{ meter('Speed', s.performance, '30% - responded in ' ~ f.load_time ~ ' s, ' ~ f.size_kb ~ ' KB') }}
+        {{ meter('Content depth', s.depth, '20% - ' ~ f.word_count ~ ' words') }}
+      </div>
+      <div class="card">
+        <h2>Prominence <span class="muted small">{{ s.prominence }}/100{{ ' (estimated)' if not v.available }}</span></h2>
+        {% if v.available %}
+          {{ meter('Search visibility', v.score, '60% of prominence') }}
+        {% endif %}
+        {{ meter('Secure (HTTPS)', s.https, '20%' if v.available else '') }}
+        {{ meter('Domain trust', s.trust, '20%' if v.available else '') }}
+        <p class="small muted" style="margin-top:12px">
+          {% if v.available %}
+            We searched the web for <b>"{{ v.query }}"</b> and
+            {% if v.position and v.same_page %}this exact page appeared at position <b>#{{ v.position }}</b>.
+            {% elif v.position %}the website appeared at position <b>#{{ v.position }}</b> (a different page of the same site).
+            {% else %}the website was not in the top 10 results.{% endif %}
+          {% else %}
+            Search visibility could not be checked right now ({{ v.error or 'search unavailable' }}), so prominence is only an estimate from HTTPS and domain type.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {# ---------------- content ---------------- #}
+  {% set c = result.content %}
+  <div class="tab-panel" id="tab-content">
+    <div class="grid-2 mb">
+      <div class="card">
+        <h2>Key points of the page</h2>
+        {% if c.summary %}
+          <ul class="suggest-list">{% for line in c.summary %}<li>{{ line }}</li>{% endfor %}</ul>
+        {% else %}<p class="muted">Not enough readable text to make a summary.</p>{% endif %}
+      </div>
+      <div class="card">
+        <h2>Quick facts</h2>
+        <table class="kv">
+          <tr><td>Words</td><td>{{ c.word_count }}</td></tr>
+          <tr><td>Reading time</td><td>about {{ c.reading_minutes }} min</td></tr>
+          <tr><td>Readability</td><td>{% if c.readability %}{{ c.readability.score }}/100 - {{ c.readability.label }} ({{ c.readability.words_per_sentence }} words per sentence){% else %}-{% endif %}</td></tr>
+          <tr><td>Images</td><td>{{ f.images_total }}</td></tr>
+          <tr><td>Links</td><td>{{ f.internal_links }} internal, {{ f.external_links }} external</td></tr>
+          <tr><td>Language</td><td>{{ f.lang or '-' }}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Page outline</h2>
+        {% if c.outline %}
+          <ul class="outline">
+            {% for h in c.outline %}<li class="lvl-{{ h.level }}"><span>H{{ h.level }}</span>{{ h.text }}</li>{% endfor %}
+          </ul>
+        {% else %}<p class="muted">No headings found on this page.</p>{% endif %}
+      </div>
+      <div class="card">
+        <h2>Content preview</h2>
+        {% if c.preview %}<p class="preview">{{ c.preview }}</p>{% else %}<p class="muted">No readable text found.</p>{% endif %}
+        {% if result.report.keywords %}
+          <h2 style="margin-top:20px">Main topics</h2>
+          <div class="chips" style="justify-content:flex-start;margin:0">
+            {% for k in result.report.keywords[:8] %}<span class="chip chip-static">{{ k.word }} ({{ k.count }})</span>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ---------------- seo ---------------- #}
+  <div class="tab-panel {{ 'active' if mode == 'seo' }}" id="tab-seo">
+    {% set report = result.report %}
+    {% include "_seo.html" %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

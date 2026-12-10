@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}ScrollIQ - Search the web, ranked by quality{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Search anything.<br><span>See which page is best.</span></h1>
+    <p class="lead">ScrollIQ searches the web, opens every result and ranks it by how relevant, efficient and prominent it really is. Paste any link to check a website too.</p>
+
+    <div class="tabs home-tabs">
+      <button type="button" class="tab-btn {{ 'active' if tab == 'search' }}" data-tab="search">&#128269; Search the web</button>
+      <button type="button" class="tab-btn {{ 'active' if tab == 'analyze' }}" data-tab="analyze">&#127760; Analyse a website</button>
+    </div>
+
+    <div class="tab-panel {{ 'active' if tab == 'search' }}" id="tab-search">
+      <form action="{{ url_for('search_page') }}" method="get" class="searchbox js-loading" data-message="Searching the web and analysing every result...">
+        <input type="text" name="q" placeholder="Search anything, like you would on Google" autocomplete="off" required>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="chips">
+        <span class="muted small" style="align-self:center">Try:</span>
+        {% for e in examples %}<a class="chip" href="{{ url_for('search_page', q=e) }}">{{ e }}</a>{% endfor %}
+      </div>
+    </div>
+
+    <div class="tab-panel {{ 'active' if tab == 'analyze' }}" id="tab-analyze">
+      <form action="{{ url_for('analyze_page') }}" method="get" class="searchbox js-loading" data-message="Opening the website and analysing it...">
+        <input type="text" name="url" placeholder="Paste a live link, e.g. https://www.python.org" autocomplete="off" required>
+        <button class="btn" type="submit">Analyse</button>
+      </form>
+      <p class="muted small" style="margin-top:14px">You get its efficiency score, prominence, content summary and SEO suggestions.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container mt">
+  <div class="grid-3">
+    <div class="card feature">
+      <div class="icon">&#127942;</div>
+      <h3>Ranked by quality</h3>
+      <p>Results are re-ranked by relevance to your words, page quality (SEO, speed, content) and prominence.</p>
+    </div>
+    <div class="card feature">
+      <div class="icon">&#128196;</div>
+      <h3>See the content</h3>
+      <p>Analyse any link and read a short summary, the page outline, reading time and readability.</p>
+    </div>
+    <div class="card feature">
+      <div class="icon">&#128200;</div>
+      <h3>SEO suggester</h3>
+      <p>Get a better title, meta description and keywords, plus a list of fixes ordered by impact.</p>
+    </div>
+  </div>
+  <p class="center mt"><a href="{{ url_for('how_it_works') }}">See exactly how the ranking works &rarr;</a></p>
+</section>
+{% endblock %}

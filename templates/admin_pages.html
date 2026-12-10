@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Manage pages - ScrollIQ{% endblock %}
+
+{% block content %}
+<div class="container mt">
+  <div class="card-title mb">
+    <div>
+      <h1 style="font-size:26px;letter-spacing:-.4px">Manage pages</h1>
+      <p class="muted">Feed urls here. ScrollIQ visits each one and does the rest.</p>
+    </div>
+    <a class="btn btn-light" href="{{ url_for('admin_dashboard') }}">&larr; Dashboard</a>
+  </div>
+
+  <div class="card mb">
+    <h2>Add websites</h2>
+    <form method="post" action="{{ url_for('admin_add_pages') }}" class="js-loading">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="urls">Urls (one per line)</label>
+        <textarea id="urls" name="urls" placeholder="https://www.python.org | python programming language&#10;https://flask.palletsprojects.com | flask web framework"></textarea>
+        <div class="hint">Optional: add extra keywords after a <b>|</b> sign. You can add up to {{ max_bulk }} urls at once.</div>
+      </div>
+      <button class="btn" type="submit" data-loading="Crawling, please wait...">Add and crawl</button>
+    </form>
+
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <form method="post" action="{{ url_for('admin_load_samples') }}" class="js-loading">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-light" type="submit" data-loading="Loading samples...">Load sample websites</button>
+      </form>
+      {% if pages %}
+      <form method="post" action="{{ url_for('admin_recrawl_all') }}" class="js-loading">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-light" type="submit" data-loading="Re-crawling all...">Re-crawl all pages</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Indexed pages ({{ pages|length }})</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Page</th><th>Meta score</th><th>Rank</th><th>Visits</th><th>Last crawled</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for p in pages %}
+          <tr>
+            <td>
+              <div class="cell-title"><a href="{{ url_for('admin_page_report', page_id=p.id) }}">{{ p.title or p.url }}</a></div>
+              <div class="cell-url">{{ p.url }}</div>
+              {% if p.crawl_error %}<div class="small" style="color:var(--bad)">Last crawl failed: {{ p.crawl_error }}</div>{% endif %}
+            </td>
+            <td><span class="badge {{ 'badge-good' if p.meta_score >= 75 else ('badge-warn' if p.meta_score >= 50 else 'badge-bad') }}">{{ p.meta_score }}/100</span></td>
+            <td><span class="badge">{{ p.page_rank }}</span></td>
+            <td>{{ p.visits }}</td>
+            <td class="small muted">{{ p.last_crawled.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>
+              <div class="actions">
+                <a class="btn btn-light btn-sm" href="{{ url_for('admin_page_report', page_id=p.id) }}">Report</a>
+                <form method="post" action="{{ url_for('admin_recrawl', page_id=p.id) }}" class="js-loading">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-light btn-sm" type="submit" data-loading="...">Re-crawl</button>
+                </form>
+                <form method="post" action="{{ url_for('admin_delete', page_id=p.id) }}" data-confirm="Remove this page from the search engine?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="center muted" style="padding:36px">No pages yet. Add a url above or load the sample websites.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

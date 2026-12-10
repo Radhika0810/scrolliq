@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard - ScrollIQ{% endblock %}
+
+{% block content %}
+<div class="container mt">
+  <div class="card-title mb">
+    <div>
+      <h1 style="font-size:26px;letter-spacing:-.4px">Admin dashboard</h1>
+      <p class="muted">Overview of the search engine</p>
+    </div>
+    <a class="btn" href="{{ url_for('admin_pages') }}">Manage pages</a>
+  </div>
+
+  <div class="grid-4 mb">
+    <div class="card stat"><div class="label">Pages indexed</div><div class="value">{{ total_pages }}</div></div>
+    <div class="card stat"><div class="label">Total visits (clicks)</div><div class="value">{{ total_visits }}</div></div>
+    <div class="card stat"><div class="label">Average meta score</div><div class="value">{{ avg_score }}<span class="muted small"> /100</span></div></div>
+    <div class="card stat"><div class="label">Searches made</div><div class="value">{{ total_searches }}</div></div>
+  </div>
+
+  <div class="grid-2 mb">
+    <div class="card">
+      <h2>Top ranked pages</h2>
+      {% if top_pages %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Page</th><th>Rank</th><th>Visits</th></tr></thead>
+          <tbody>
+            {% for p in top_pages %}
+            <tr>
+              <td><div class="cell-title" style="max-width:260px"><a href="{{ url_for('admin_page_report', page_id=p.id) }}">{{ p.title or p.url }}</a></div></td>
+              <td><span class="badge">{{ p.page_rank }}</span></td>
+              <td>{{ p.visits }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="muted">No pages yet. <a href="{{ url_for('admin_pages') }}">Add some websites</a>.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Meta score distribution</h2>
+      <div class="bars">
+        {% for label, n in distribution %}
+        <div class="col">
+          <em>{{ n }}</em>
+          <div class="b" style="height:{{ (n / max_band * 100)|round }}%"></div>
+          <span>{{ label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3 mb">
+    <div class="card">
+      <h2>Popular searches</h2>
+      {% for text, n in popular %}
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>{{ text }}</span><span class="muted">{{ n }}x</span></div>
+      {% else %}<p class="muted">No searches yet.</p>{% endfor %}
+    </div>
+    <div class="card">
+      <h2>Searches with no results</h2>
+      {% for text, n in no_result %}
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>{{ text }}</span><span class="muted">{{ n }}x</span></div>
+      {% else %}<p class="muted">Nothing here, good.</p>{% endfor %}
+      <p class="hint">Add websites about these topics to improve the search engine.</p>
+    </div>
+    <div class="card">
+      <h2>Recent searches</h2>
+      {% for s in recent %}
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>{{ s.search_text }}</span><span class="muted small">{{ s.searched_at.strftime('%d %b, %H:%M') }}</span></div>
+      {% else %}<p class="muted">No searches yet.</p>{% endfor %}
+    </div>
+  </div>
+
+  <div class="card" style="max-width:520px">
+    <h2>Change admin password</h2>
+    <form method="post" action="{{ url_for('admin_password') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label>Current password</label><input type="password" name="current" required></div>
+      <div class="field"><label>New password</label><input type="password" name="new" required></div>
+      <div class="field"><label>Confirm new password</label><input type="password" name="confirm" required></div>
+      <button class="btn" type="submit">Update password</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Admin login - ScrollIQ{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card login-box">
+    <h1>Admin login</h1>
+    <p class="muted mb">Sign in to manage the websites in the search engine.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autofocus required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <button class="btn" type="submit" style="width:100%">Login</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

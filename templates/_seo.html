@@ -1,0 +1,91 @@
+{# SEO suggester panel - needs: report #}
+{% set m = report.meta %}
+
+<div class="grid-2 mb">
+  <div class="card">
+    <h2>SEO suggestions <span class="muted small">(most important first)</span></h2>
+    {% if report.suggestions %}
+      <ul class="suggest-list">
+        {% for s in report.suggestions %}<li>{{ s }}</li>{% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Nothing to fix, this page looks great.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>What we found on the page</h2>
+    <table class="kv">
+      <tr><td>Title</td><td>{{ m.title or '-' }}{% if m.title %} <span class="muted small">({{ m.title|length }} chars)</span>{% endif %}</td></tr>
+      <tr><td>Meta description</td><td>{{ m.description or '-' }}{% if m.description %} <span class="muted small">({{ m.description|length }} chars)</span>{% endif %}</td></tr>
+      <tr><td>Meta keywords</td><td>{{ m.keywords or '-' }}</td></tr>
+      <tr><td>H1 heading</td><td>{{ m.h1s|join(' | ') if m.h1s else '-' }}</td></tr>
+      <tr><td>H2 headings</td><td>{{ m.h2s|length }}{% if m.h2s|length == 8 %}+{% endif %}</td></tr>
+      <tr><td>Images</td><td>{{ m.images_total }} ({{ m.images_no_alt }} without alt)</td></tr>
+      <tr><td>Links</td><td>{{ m.internal_links }} internal, {{ m.external_links }} external</td></tr>
+      <tr><td>Language</td><td>{{ m.lang or '-' }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card mb">
+  <h2>SEO score: {{ report.score }}/100 &middot; Grade {{ report.grade }} ({{ report.label }})</h2>
+  <ul class="checks">
+    {% for c in report.checks %}
+    <li>
+      <div class="dot dot-{{ c.status }}">{{ '&#10003;'|safe if c.status == 'pass' else ('!' if c.status == 'warn' else '&#10005;'|safe) }}</div>
+      <div style="flex:1">
+        <div class="check-head">{{ c.name }} <span>{{ c.points }} / {{ c.max_points }}</span></div>
+        <div>{{ c.message }}</div>
+        {% if c.tip %}<div class="tip">Fix: {{ c.tip }}</div>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Suggested title and description</h2>
+    <label>Title</label>
+    <div class="sbox">
+      <div class="text" id="sug-title">{{ report.suggested_title }}</div>
+      <div class="meta"><span>{{ report.suggested_title|length }} characters</span><button type="button" class="copy-btn" data-target="sug-title">Copy</button></div>
+    </div>
+    <label>Meta description</label>
+    <div class="sbox" style="margin-bottom:0">
+      <div class="text" id="sug-desc">{{ report.suggested_description }}</div>
+      <div class="meta"><span>{{ report.suggested_description|length }} characters</span><button type="button" class="copy-btn" data-target="sug-desc">Copy</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Keyword suggestions</h2>
+    {% if report.suggested_keywords %}
+      <div class="chips" style="justify-content:flex-start;margin:0 0 18px">
+        {% for k in report.suggested_keywords %}<span class="chip chip-static">{{ k }}</span>{% endfor %}
+      </div>
+    {% endif %}
+    {% if report.keywords %}
+    <table class="data">
+      <thead><tr><th>Keyword</th><th>Used</th><th>Density</th></tr></thead>
+      <tbody>
+        {% for k in report.keywords %}
+        <tr>
+          <td><b>{{ k.word }}</b></td>
+          <td>{{ k.count }}</td>
+          <td style="min-width:120px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="bar-bg" style="flex:1"><div class="bar-fill" style="width:{{ [k.density * 20, 100]|min }}%"></div></div>
+              <span class="small muted">{{ k.density }}%</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="muted">Not enough text on the page to find keywords.</p>
+    {% endif %}
+  </div>
+</div>

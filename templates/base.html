@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ScrollIQ - Search the web, ranked by quality{% endblock %}</title>
+  <meta name="description" content="ScrollIQ searches the web and ranks pages by relevance, quality and prominence. Analyse any website and get SEO suggestions.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="{{ url_for('home') }}" class="logo">
+      <span class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h10M5 17h6"/></svg>
+      </span>
+      <span>Scroll<b>IQ</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint in ('home', 'search_page') }}">Search</a>
+      <a href="{{ url_for('analyze_page') }}" class="{{ 'active' if request.endpoint == 'analyze_page' and request.args.get('mode') != 'seo' }}">Analyse a website</a>
+      <a href="{{ url_for('analyze_page', mode='seo') }}" class="{{ 'active' if request.endpoint == 'analyze_page' and request.args.get('mode') == 'seo' }}">SEO Suggester</a>
+      <a href="{{ url_for('how_it_works') }}" class="{{ 'active' if request.endpoint == 'how_it_works' }}">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<div id="loading" class="loading" hidden>
+  <div class="spinner"></div>
+  <p id="loading-text">Working...</p>
+  <span class="small">This can take up to 20 seconds.</span>
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <span>&copy; {{ year }} ScrollIQ - Webpage Ranking Search Engine with SEO Suggester</span>
+    <span>Major Project</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

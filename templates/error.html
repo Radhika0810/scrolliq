@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} - ScrollIQ{% endblock %}
+{% block content %}
+<div class="container narrow mt">
+  <div class="card empty">
+    <div class="big">&#128269;</div>
+    <h1 style="font-size:42px;margin:6px 0">{{ code }}</h1>
+    <p class="muted mb">{{ message }}</p>
+    <a class="btn" href="{{ url_for('home') }}">Back to home</a>
+  </div>
+</div>
+{% endblock %}

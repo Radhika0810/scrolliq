@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}SEO Checker - ScrollIQ{% endblock %}
+
+{% block content %}
+<div class="container mt">
+  <div class="card mb">
+    <h2 style="font-size:22px;margin-bottom:4px">SEO Checker</h2>
+    <p class="muted mb">Enter the url of a live website. ScrollIQ scans the page, scores it and suggests a better title, description and keywords.</p>
+
+    <form method="post" action="{{ url_for('seo_checker') }}" class="searchbox js-loading" style="max-width:none">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="url" value="{{ url }}" placeholder="https://www.example.com" autocomplete="off" required>
+      <button class="btn" type="submit" data-loading="Scanning...">Analyse</button>
+    </form>
+    {% if error %}<div class="flash flash-danger">{{ error }}</div>{% endif %}
+  </div>
+
+  {% if report %}
+    {% include "_report.html" %}
+
+    {% if is_admin %}
+    <div class="card mt center">
+      <p class="mb">You are logged in as admin. Want this website to appear in ScrollIQ search results?</p>
+      <form method="post" action="{{ url_for('admin_add_pages') }}" class="js-loading">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="urls" value="{{ report.meta.url }}">
+        <button class="btn" type="submit" data-loading="Adding...">Add to search index</button>
+      </form>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+# sample websites for the "Load sample websites" button
+# format:  url | extra keywords (optional)
+https://www.python.org | python programming language
+https://flask.palletsprojects.com/en/latest/ | flask web framework python
+https://www.djangoproject.com | django web framework python
+https://www.sqlite.org/about.html | sqlite database
+https://en.wikipedia.org/wiki/Search_engine | search engine
+https://en.wikipedia.org/wiki/PageRank | pagerank algorithm google ranking
+https://en.wikipedia.org/wiki/Search_engine_optimization | seo optimization keywords
+https://en.wikipedia.org/wiki/Web_crawler | web crawler spider
+https://en.wikipedia.org/wiki/Inverted_index | inverted index search
+https://developer.mozilla.org/en-US/docs/Learn_web_development | html css javascript learn

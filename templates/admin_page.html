@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Page report - ScrollIQ{% endblock %}
+
+{% block content %}
+<div class="container mt">
+  <div class="card-title mb">
+    <div>
+      <h1 style="font-size:24px;letter-spacing:-.4px">{{ page.title or page.url }}</h1>
+      <p class="muted small" style="word-break:break-all"><a href="{{ page.url }}" target="_blank" rel="noopener">{{ page.url }}</a></p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="{{ url_for('admin_pages') }}">&larr; Back</a>
+      <form method="post" action="{{ url_for('admin_recrawl', page_id=page.id) }}" class="js-loading">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn" type="submit" data-loading="Re-crawling...">Re-crawl</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="grid-4 mb">
+    <div class="card stat"><div class="label">Page rank</div><div class="value">{{ page.page_rank }}</div></div>
+    <div class="card stat"><div class="label">Meta score</div><div class="value">{{ page.meta_score }}</div></div>
+    <div class="card stat"><div class="label">Visits (clicks)</div><div class="value">{{ page.visits }}</div></div>
+    <div class="card stat"><div class="label">Last crawled</div><div class="value" style="font-size:18px;margin-top:10px">{{ page.last_crawled.strftime('%d %b %Y') }}</div></div>
+  </div>
+
+  {% if page.extra_keywords %}
+  <div class="card mb"><b>Keywords added by admin:</b> {{ page.extra_keywords }}</div>
+  {% endif %}
+
+  {% if report %}
+    {% include "_report.html" %}
+  {% else %}
+    <div class="card empty"><p class="muted">No report saved for this page yet. Click Re-crawl.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

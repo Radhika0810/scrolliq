@@ -1,0 +1,20 @@
+{# small reusable pieces: score ring and progress meter #}
+
+{% macro ring(score, small=False) %}
+{% set cls = 'score-good' if score >= 75 else ('score-ok' if score >= 50 else 'score-bad') %}
+<div class="ring {{ cls }}{{ ' ring-sm' if small }}">
+  <svg viewBox="0 0 120 120">
+    <circle class="track" cx="60" cy="60" r="52"/>
+    <circle class="bar" cx="60" cy="60" r="52" stroke-dasharray="{{ (score * 3.267)|round(1) }} 326.7"/>
+  </svg>
+  <div class="num"><b>{{ score }}</b>{% if not small %}<span>out of 100</span>{% endif %}</div>
+</div>
+{% endmacro %}
+
+{% macro meter(label, value, note='') %}
+{% set cls = 'fill-good' if (value or 0) >= 75 else ('fill-ok' if (value or 0) >= 50 else 'fill-bad') %}
+<div class="meter">
+  <div class="meter-top"><span>{{ label }}{% if note %} <em>{{ note }}</em>{% endif %}</span><b>{{ value if value is not none else '-' }}</b></div>
+  <div class="bar-bg"><div class="bar-fill {{ cls }}" style="width:{{ value or 0 }}%"></div></div>
+</div>
+{% endmacro %}

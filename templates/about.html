@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}How ScrollIQ works{% endblock %}
+
+{% block content %}
+<div class="container narrow mt">
+  <h1 style="font-size:32px;letter-spacing:-.5px;margin-bottom:6px">How ScrollIQ works</h1>
+  <p class="muted mb">What happens between typing a search and seeing the ranked list.</p>
+
+  <div class="card mb">
+    <h2>When you search</h2>
+    <ol class="steps">
+      <li><b>Get the web results</b>ScrollIQ asks a search engine (DuckDuckGo, or Brave / Google if a key is set) for the top 10 pages for your words.</li>
+      <li><b>Open every page</b>All 10 pages are opened at the same time. The title, headings, meta tags, text, images, speed and size are read.</li>
+      <li><b>Score each page</b>Every page gets three scores from 0 to 100: relevance, quality and prominence.</li>
+      <li><b>Re-rank</b>The pages are sorted by the final score. You can see how many places each page moved compared to the search engine and exactly why.</li>
+    </ol>
+  </div>
+
+  <div class="card mb">
+    <h2>The three scores</h2>
+    <div class="formula">
+      final score = {{ '%.2f'|format(w[0]) }} x relevance + {{ '%.2f'|format(w[1]) }} x quality + {{ '%.2f'|format(w[2]) }} x prominence
+    </div>
+    <table class="data" style="margin-top:16px">
+      <thead><tr><th>Score</th><th>What it measures</th><th>How it is calculated</th></tr></thead>
+      <tbody>
+        <tr><td><b>Relevance</b></td><td>Does the page really talk about your search?</td>
+            <td>TF-IDF over the 10 pages (title words count x{{ weights['title'] }}, headings x{{ weights['headings'] }}, description x{{ weights['description'] }}, body x{{ weights['body'] }}), how many of your words were found, how many are in the title, and a bonus if your exact phrase appears.</td></tr>
+        <tr><td><b>Quality</b><br><span class="muted small">(efficiency)</span></td><td>Is the page well built, fast and useful?</td>
+            <td>50% SEO score (13 checks) + 30% speed and page size + 20% content depth (word count).</td></tr>
+        <tr><td><b>Prominence</b></td><td>How well known / visible is it?</td>
+            <td>70% position given by the search engine + 15% HTTPS + 15% trusted domain type (.gov, .edu, .org ...).</td></tr>
+      </tbody>
+    </table>
+    <p class="muted small" style="margin-top:12px">If a site blocks our crawler, its quality is unknown and gets a fixed low value, and its relevance is judged only from the title and snippet.</p>
+  </div>
+
+  <div class="card mb">
+    <h2>When you analyse a link</h2>
+    <ol class="steps">
+      <li><b>Efficiency</b>The page is opened and checked with the same quality score as above.</li>
+      <li><b>Prominence</b>ScrollIQ searches the web for the page's own topic and checks whether the site shows up in the top 10 (60%), plus HTTPS (20%) and domain trust (20%).</li>
+      <li><b>Content</b>An extractive summary picks the most important sentences. The outline, reading time and readability (Flesch score) are shown.</li>
+      <li><b>SEO suggestions</b>13 checks find the problems, and a better title, meta description and keywords are suggested from the page's own text.</li>
+    </ol>
+    <p class="formula" style="margin-top:8px">overall score = 0.60 x efficiency + 0.40 x prominence</p>
+  </div>
+
+  <div class="card">
+    <h2>SEO checks (100 points)</h2>
+    <table class="data">
+      <tbody>
+        <tr><td>Title tag (30-60 characters)</td><td>15</td></tr>
+        <tr><td>Meta description (70-160 characters)</td><td>15</td></tr>
+        <tr><td>Single H1 heading</td><td>10</td></tr>
+        <tr><td>Image alt text</td><td>10</td></tr>
+        <tr><td>Content length (300+ words)</td><td>10</td></tr>
+        <tr><td>Mobile viewport</td><td>8</td></tr>
+        <tr><td>HTTPS</td><td>8</td></tr>
+        <tr><td>Meta keywords</td><td>5</td></tr>
+        <tr><td>H2 sub headings</td><td>5</td></tr>
+        <tr><td>Canonical link</td><td>4</td></tr>
+        <tr><td>Language attribute</td><td>4</td></tr>
+        <tr><td>Open Graph tags</td><td>3</td></tr>
+        <tr><td>Page speed</td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
